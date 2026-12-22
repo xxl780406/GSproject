@@ -7,7 +7,7 @@ const TG_BOT_TOKEN = "9256438028:AAGUgkp8jjG6co6cV81R9yS2VDwSbhY8QVo";
 const TG_CHAT_ID = "5086480973";
 
 async function sendTelegramNotify(bet) {
-  if (!TG_BOT_TOKEN || !TG_CHAT_ID || TG_BOT_TOKEN.includes("貼上")) return;
+  if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
   const text = [
     "🎯 新注單通知！",
     `賽事：${bet.matchTitle}`,
@@ -50,7 +50,6 @@ function getFavUnderdogText(oddSelf, oddOther, baseSub = "") {
   if (a < b) roleTag = "熱門方";
   else if (a > b) roleTag = "受讓方";
 
-  // 清掉舊介紹裡可能殘留的「熱門方 / 受讓方 / 獨贏」字眼，避免重複
   const cleanSub = (baseSub || "")
     .replace(/(受讓方|熱門方|均勢盤)(\s*•\s*獨贏\s*[\d.]+)?/g, "")
     .replace(/^[\s•]+|[\s•]+$/g, "");
@@ -316,20 +315,6 @@ export function renderBetView(frame, rerender) {
       state.isSubmitting = true;
       rerender();
       try {
-        await addDoc(collection(db, "bets"), {
-          userId: state.userId || null,
-          matchId: m.id,
-          matchTitle: m.title,
-          sport: m.sport,
-          bettor: name,
-          market: state.selectedBet.market,
-          selection: state.selectedBet.label,
-          odd: state.selectedBet.odd,
-          amount,
-          payout: Math.round(amount * state.selectedBet.odd),
-          createdAt: serverTimestamp(),
-          createdAtMs: Date.now()
-        });
         const betData = {
           userId: state.userId || null,
           matchId: m.id,
@@ -345,7 +330,7 @@ export function renderBetView(frame, rerender) {
           createdAtMs: Date.now()
         };
         await addDoc(collection(db, "bets"), betData);
-        sendTelegramNotify(betData); // ← 補上這行，送出後即時通知你
+        await sendTelegramNotify(betData); // 等通知送出完成再跳 alert
         alert(`下注成功！\n玩家：${name}\n選項：${state.selectedBet.label} @ ${state.selectedBet.odd}\n金額：$${amount}`);
         state.betAmount = 0;
         state.selectedBet = null;
