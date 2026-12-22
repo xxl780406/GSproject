@@ -2,6 +2,34 @@ import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/fir
 import { db } from "./firebase-config.js";
 import { state, SPORT_NAMES, isMatchLocked } from "./state.js";
 
+// ===== Telegram Bot 下注通知設定 =====
+const TG_BOT_TOKEN = "9256438028:AAGUgkp8jjG6co6cV81R9yS2VDwSbhY8QVo";
+const TG_CHAT_ID = "5086480973";
+
+async function sendTelegramNotify(bet) {
+  if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
+  const text = [
+    "🎯 新注單通知！",
+    `賽事：${bet.matchTitle}`,
+    `玩家：${bet.bettor}`,
+    `盤口：${bet.market} / ${bet.selection} (@${Number(bet.odd).toFixed(2)})`,
+    `金額：$${Number(bet.amount).toLocaleString()}（預估派彩 $${Number(bet.payout).toLocaleString()}）`
+  ].join("\n");
+
+  try {
+    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TG_CHAT_ID,
+        text
+      })
+    });
+  } catch (err) {
+    console.warn("Telegram 通知發送失敗：", err);
+  }
+}
+
 function renderOddBtn(m, market, label, odd, locked, sel) {
   const isSelected = sel && sel.market === market && sel.label === label;
   return `
@@ -22,7 +50,6 @@ function getFavUnderdogText(oddSelf, oddOther, baseSub = "") {
   if (a < b) roleTag = "熱門方";
   else if (a > b) roleTag = "受讓方";
 
-  // 清掉舊介紹裡可能殘留的「熱門方 / 受讓方 / 獨贏」字眼，避免重複
   const cleanSub = (baseSub || "")
     .replace(/(受讓方|熱門方|均勢盤)(\s*•\s*獨贏\s*[\d.]+)?/g, "")
     .replace(/^[\s•]+|[\s•]+$/g, "");
@@ -288,7 +315,7 @@ export function renderBetView(frame, rerender) {
       state.isSubmitting = true;
       rerender();
       try {
-        await addDoc(collection(db, "bets"), {
+        const betData = {
           userId: state.userId || null,
           matchId: m.id,
           matchTitle: m.title,
@@ -301,7 +328,9 @@ export function renderBetView(frame, rerender) {
           payout: Math.round(amount * state.selectedBet.odd),
           createdAt: serverTimestamp(),
           createdAtMs: Date.now()
-        });
+        };
+        await addDoc(collection(db, "bets"), betData);
+        await sendTelegramNotify(betData); // 等通知送出完成再跳 alert
         alert(`下注成功！\n玩家：${name}\n選項：${state.selectedBet.label} @ ${state.selectedBet.odd}\n金額：$${amount}`);
         state.betAmount = 0;
         state.selectedBet = null;
