@@ -175,3 +175,36 @@ try {
 } catch (e) {
   setDbStatus("error", "連線失敗");
 }
+// ===== 分類列：支援滑鼠按住左右拖曳 & 滑鼠滾輪橫向滑動 =====
+const sportTabsEl = document.getElementById("sport-tabs");
+if (sportTabsEl) {
+  let isDown = false;
+  let startX = 0;
+  let scrollLeft = 0;
+
+  sportTabsEl.addEventListener("mousedown", (e) => {
+    isDown = true;
+    startX = e.pageX - sportTabsEl.offsetLeft;
+    scrollLeft = sportTabsEl.scrollLeft;
+  });
+
+  window.addEventListener("mouseup", () => {
+    isDown = false;
+  });
+
+  sportTabsEl.addEventListener("mousemove", (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - sportTabsEl.offsetLeft;
+    const walk = (x - startX) * 1.5; // 拖曳靈敏度
+    sportTabsEl.scrollLeft = scrollLeft - walk;
+  });
+
+  // 滑鼠滾輪上下滾動 -> 轉成橫向滑動
+  sportTabsEl.addEventListener("wheel", (e) => {
+    if (e.deltaY !== 0) {
+      e.preventDefault();
+      sportTabsEl.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+}

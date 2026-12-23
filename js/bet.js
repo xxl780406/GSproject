@@ -1,8 +1,9 @@
 import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { db } from "./firebase-config.js";
-import { state, SPORT_NAMES, isMatchLocked } from "./state.js";
+import { state, SPORT_NAMES, isMatchLocked, hasFinalScore } from "./state.js";
 
-// ===== Telegram Bot 下注通知設定 =====
+// ===== 設定常數 =====
+const MAX_BET_PER_MARKET = 3000; // 同人同場同盤口累計上限
 const TG_BOT_TOKEN = "9256438028:AAGUgkp8jjG6co6cV81R9yS2VDwSbhY8QVo";
 const TG_CHAT_ID = "5086480973";
 
@@ -16,18 +17,20 @@ async function sendTelegramNotify(bet) {
     `金額：$${Number(bet.amount).toLocaleString()}（預估派彩 $${Number(bet.payout).toLocaleString()}）`
   ].join("\n");
 
+  const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage?chat_id=${TG_CHAT_ID}&text=${encodeURIComponent(text)}`;
   try {
-    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: TG_CHAT_ID,
-        text
-      })
-    });
+    await fetch(url);
   } catch (err) {
     console.warn("Telegram 通知發送失敗：", err);
   }
+}
+
+// 計算某位玩家在「特定場次 + 特定盤口」已下注的總金額
+function getUserMarketUsedAmount(matchId, market, bettorName) {
+  if (!bettorName) return 0;
+  return state.bets
+    .filter(b => b.matchId === matchId && b.market === market && b.bettor === bettorName)
+    .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
 }
 
 function renderOddBtn(m, market, label, odd, locked, sel) {
@@ -58,15 +61,11 @@ function getFavUnderdogText(oddSelf, oddOther, baseSub = "") {
   return cleanSub ? `${cleanSub} • ${autoText}` : autoText;
 }
 
-// 計算並繪製該場「獨贏盤」的下注熱門度（僅顯示 % 數，熱門方燃燒特效）
+// 計算並繪製該場「獨贏盤」的下注熱門度
 function renderMlHeatBar(m) {
   const mlBets = state.bets.filter(b => b.matchId === m.id && b.market === "獨贏");
-  const amt1 = mlBets
-    .filter(b => b.selection === m.p1.name)
-    .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
-  const amt2 = mlBets
-    .filter(b => b.selection === m.p2.name)
-    .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+  const amt1 = mlBets.filter(b => b.selection === m.p1.name).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+  const amt2 = mlBets.filter(b => b.selection === m.p2.name).reduce((s, b) => s + (Number(b.amount) || 0), 0);
   const total = amt1 + amt2;
 
   if (total === 0) {
@@ -94,12 +93,10 @@ function renderMlHeatBar(m) {
     <div class="ml-heat-box">
       <div class="ml-heat-labels">
         <span class="ml-heat-side ${p1Hot ? "hot" : ""}">
-          ${p1Hot ? `<span class="flame-icon">🔥</span>` : ""}
-          ${m.p1.name} ${pct1}%
+          ${p1Hot ? `<span class="flame-icon">🔥</span>` : ""}${m.p1.name} ${pct1}%
         </span>
         <span class="ml-heat-side ${p2Hot ? "hot" : ""}">
-          ${pct2}% ${m.p2.name}
-          ${p2Hot ? `<span class="flame-icon">🔥</span>` : ""}
+          ${pct2}% ${m.p2.name}${p2Hot ? `<span class="flame-icon">🔥</span>` : ""}
         </span>
       </div>
       <div class="ml-heat-bar">
@@ -111,12 +108,13 @@ function renderMlHeatBar(m) {
 }
 
 export function renderBetView(frame, rerender) {
+  document.getElementById("sport-tabs")?.classList.remove("tabs-hidden", "tabs-disabled");
   const list = state.matches.filter(m => m.sport === state.sport);
   let html = `
     <div class="page-header">
       <div>
-        <div class="page-title">${SPORT_NAMES[state.sport]} — 賽事盤口</div>
-        <div class="page-desc">點擊賽事卡片展開對戰詳情與下注選項；超過截止時間自動暫停下注。</div>
+        <div class="page-title">${SPORT_NAMES[state.sport] || state.sport} — 賽事盤口</div>
+        <div class="page-desc">點擊賽事卡片展開對戰詳情；單人單場每種盤口（獨贏／大小分／單雙）下注上限為 $${MAX_BET_PER_MARKET.toLocaleString()}。</div>
       </div>
     </div>
   `;
@@ -130,38 +128,54 @@ export function renderBetView(frame, rerender) {
   list.forEach(m => {
     const isOpen = state.openMatchIds.has(m.id);
     const lock = isMatchLocked(m);
+    const ended = hasFinalScore(m);
     const markets = m.markets || { ml: true, ou: true, oe: true };
     const sel = state.selectedBet && state.selectedBet.matchId === m.id ? state.selectedBet : null;
     const estPayout = sel ? Math.round((Number(state.betAmount) || 0) * sel.odd) : 0;
 
-    const p1SubText = markets.ml !== false
-      ? getFavUnderdogText(m.odds.ml1, m.odds.ml2, m.p1.sub)
-      : (m.p1.sub || "");
-    const p2SubText = markets.ml !== false
-      ? getFavUnderdogText(m.odds.ml2, m.odds.ml1, m.p2.sub)
-      : (m.p2.sub || "");
+    // 該玩家於目前選取盤口的已用額度與剩餘額度
+    const usedAmt = sel ? getUserMarketUsedAmount(m.id, sel.market, state.bettorName) : 0;
+    const remainAmt = Math.max(0, MAX_BET_PER_MARKET - usedAmt);
 
+    const badgeClass = ended ? "badge-ended" : (lock.locked ? "badge-closed" : "badge-open");
+    const badgeText = ended ? "比賽結束" : (lock.locked ? "已鎖盤" : "開放投注中");
+
+    const p1SubText = markets.ml !== false ? getFavUnderdogText(m.odds.ml1, m.odds.ml2, m.p1.sub) : (m.p1.sub || "");
+    const p2SubText = markets.ml !== false ? getFavUnderdogText(m.odds.ml2, m.odds.ml1, m.p2.sub) : (m.p2.sub || "");
     const hasAnyMarket = markets.ml !== false || markets.ou !== false || markets.oe !== false;
+
+    const scoreHtml = ended
+      ? `<div class="final-score-pill">
+           <span class="fs-label">最終比數</span>
+           <span class="fs-val">${m.finalScore.p1} : ${m.finalScore.p2}</span>
+         </div>`
+      : `<div class="final-score-pill pending">
+           <span class="fs-label">最終比數</span>
+           <span class="fs-val">待開出</span>
+         </div>`;
 
     html += `
       <div class="match-card ${isOpen ? "open" : ""}">
         <div class="match-header" data-toggle="${m.id}">
           <div class="match-info-left">
             <div class="match-title-row">
-              <span class="badge badge-sport">${SPORT_NAMES[m.sport]}</span>
+              <span class="badge badge-sport">${SPORT_NAMES[m.sport] || m.sport}</span>
               <span class="match-title">${m.title}</span>
-              <span class="badge ${lock.locked ? "badge-closed" : "badge-open"}">${lock.locked ? "已鎖盤" : "開放投注中"}</span>
+              <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
             <div class="match-meta">
               <span>規則：${m.rule}</span>
               <span>截止時間：${(m.deadline || "").replace("T", " ")}</span>
             </div>
           </div>
-          <div class="chevron">▼</div>
+          <div class="match-header-right">
+            ${scoreHtml}
+            <div class="chevron">▼</div>
+          </div>
         </div>
 
         <div class="match-body">
-          ${lock.locked ? `<div class="lock-banner">⚠️ ${lock.reason}</div>` : ""}
+          ${lock.locked ? `<div class="lock-banner">${ended ? "🏁" : "⚠️"} ${lock.reason}</div>` : ""}
           <div class="players-grid">
             <div class="player-card">
               <div class="player-name">${m.p1.name} <span style="font-size:0.78rem;color:var(--text-muted);">(${m.p1.age})</span></div>
@@ -208,9 +222,12 @@ export function renderBetView(frame, rerender) {
             <div class="slip-box">
               <div class="slip-title">純單注下注單 (Bet Slip)</div>
               ${sel ? `
-                <div style="font-size:0.86rem;margin-bottom:12px;line-height:1.5;">
+                <div style="font-size:0.86rem;margin-bottom:10px;line-height:1.5;">
                   <div>項目：<strong>${sel.market}</strong></div>
                   <div>選項：<strong style="color:var(--gold);">${sel.label}</strong> (@ ${sel.odd})</div>
+                </div>
+                <div class="quota-hint ${remainAmt === 0 ? "full" : ""}">
+                  上限 <strong>$${MAX_BET_PER_MARKET.toLocaleString()}</strong>｜已下 <strong>$${usedAmt.toLocaleString()}</strong>｜還可補 <strong>$${remainAmt.toLocaleString()}</strong>
                 </div>
                 <div class="form-group">
                   <label class="form-label">你的暱稱</label>
@@ -218,8 +235,8 @@ export function renderBetView(frame, rerender) {
                     style="opacity:0.75;cursor:not-allowed;color:var(--text-muted);" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label">下注金額 (預設 0)</label>
-                  <input type="number" min="0" class="form-input no-spinner" id="input-amount" value="${state.betAmount}" />
+                  <label class="form-label">下注金額 (單筆/累計上限 $${MAX_BET_PER_MARKET.toLocaleString()})</label>
+                  <input type="number" min="0" max="${MAX_BET_PER_MARKET}" class="form-input no-spinner" id="input-amount" value="${state.betAmount}" />
                   <div class="quick-amt-row">
                     <button type="button" class="quick-amt-btn" data-add-amt="100">+100</button>
                     <button type="button" class="quick-amt-btn" data-add-amt="500">+500</button>
@@ -232,8 +249,8 @@ export function renderBetView(frame, rerender) {
                   <span>預估派彩：</span>
                   <strong style="color:#34d399;">$${estPayout}</strong>
                 </div>
-                <button class="btn-primary" id="btn-submit-bet" ${lock.locked || state.isSubmitting ? "disabled" : ""}>
-                  ${state.isSubmitting ? "送出中..." : "確認送出注單"}
+                <button class="btn-primary" id="btn-submit-bet" ${lock.locked || state.isSubmitting || remainAmt === 0 ? "disabled" : ""}>
+                  ${remainAmt === 0 ? "此盤口已達上限 $3,000" : (state.isSubmitting ? "送出中..." : "確認送出注單")}
                 </button>
               ` : `<div class="slip-empty">尚未選取盤口選項<br/>請點擊左側任一賠率進行試算與下注</div>`}
             </div>
@@ -245,7 +262,7 @@ export function renderBetView(frame, rerender) {
 
   frame.innerHTML = html;
 
-  // 展開/收合（手風琴模式：點開一場，自動收起其他場）
+  // 手風琴展開/收合
   frame.querySelectorAll("[data-toggle]").forEach(el => {
     el.addEventListener("click", () => {
       const id = el.dataset.toggle;
@@ -258,6 +275,7 @@ export function renderBetView(frame, rerender) {
     });
   });
 
+  // 選取賠率
   frame.querySelectorAll(".odd-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.selectedBet = {
@@ -278,24 +296,30 @@ export function renderBetView(frame, rerender) {
     }
   };
 
+  const clampAmount = (val) => {
+    const num = Math.max(0, Number(val) || 0);
+    return Math.min(num, MAX_BET_PER_MARKET);
+  };
+
   if (amtInput) {
     amtInput.addEventListener("input", e => {
-      state.betAmount = Math.max(0, Number(e.target.value) || 0);
+      const clamped = clampAmount(e.target.value);
+      state.betAmount = clamped;
+      e.target.value = clamped;
       updatePayoutUI();
     });
   }
 
-  // 快速加碼按鈕（+100 / +500 / +1000 / +2000）
   frame.querySelectorAll("[data-add-amt]").forEach(btn => {
     btn.addEventListener("click", () => {
       const add = Number(btn.dataset.addAmt) || 0;
-      state.betAmount = (Number(state.betAmount) || 0) + add;
-      if (amtInput) amtInput.value = state.betAmount;
+      const clamped = clampAmount((Number(state.betAmount) || 0) + add);
+      state.betAmount = clamped;
+      if (amtInput) amtInput.value = clamped;
       updatePayoutUI();
     });
   });
 
-  // 清除金額按鈕
   document.getElementById("btn-clear-amt")?.addEventListener("click", () => {
     state.betAmount = 0;
     if (amtInput) amtInput.value = 0;
@@ -306,11 +330,25 @@ export function renderBetView(frame, rerender) {
   if (submitBtn) {
     submitBtn.addEventListener("click", async () => {
       const name = (state.bettorName || "").trim();
-      const amount = Number(state.betAmount) || 0;
+      const amount = clampAmount(state.betAmount);
       if (!name) return alert("找不到登入暱稱，請重新登入！");
       if (amount <= 0) return alert("下注金額必須大於 0！");
+
       const m = state.matches.find(x => x.id === state.selectedBet.matchId);
-      if (!m || isMatchLocked(m).locked) return alert("該場比賽已鎖盤，無法下注。");
+      if (!m || isMatchLocked(m).locked) return alert("該場比賽已鎖盤或已結束，無法下注。");
+
+      // 同人 + 同場 + 同盤口 額度檢查
+      const used = getUserMarketUsedAmount(m.id, state.selectedBet.market, name);
+      const remain = Math.max(0, MAX_BET_PER_MARKET - used);
+      if (amount > remain) {
+        return alert(
+          `⚠️ 超過單盤口上限！\n\n` +
+          `盤口：${state.selectedBet.market}\n` +
+          `單人上限：$${MAX_BET_PER_MARKET.toLocaleString()}\n` +
+          `您已下注：$${used.toLocaleString()}\n` +
+          `最多還可補：$${remain.toLocaleString()}`
+        );
+      }
 
       state.isSubmitting = true;
       rerender();
@@ -330,7 +368,7 @@ export function renderBetView(frame, rerender) {
           createdAtMs: Date.now()
         };
         await addDoc(collection(db, "bets"), betData);
-        await sendTelegramNotify(betData); // 等通知送出完成再跳 alert
+        await sendTelegramNotify(betData);
         alert(`下注成功！\n玩家：${name}\n選項：${state.selectedBet.label} @ ${state.selectedBet.odd}\n金額：$${amount}`);
         state.betAmount = 0;
         state.selectedBet = null;
