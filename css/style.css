@@ -1,499 +1,110 @@
-    :root {
-      --bg-black: #050507;
-      --bg-dark: #0d1017;
-      --bg-panel: #141923;
-      --bg-card: #1a202c;
-      --bg-card-hover: #222a3a;
-      --border: #2a3346;
-      --gold: #f5b942;
-      --gold-dark: #c98a18;
-      --gold-glow: rgba(245, 185, 66, 0.35);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-green: #10b981;
-      --accent-red: #ef4444;
-      --accent-blue: #3b82f6;
-      --accent-purple: #a855f7;
-    }
+:root {
+  --bg-black: #050507;
+  --bg-dark: #0d1017;
+  --bg-panel: #141923;
+  --bg-card: #1a202c;
+  --bg-card-hover: #222a3a;
+  --border: #2a3346;
+  --gold: #f5b942;
+  --gold-dark: #c98a18;
+  --gold-glow: rgba(245, 185, 66, 0.35);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-green: #10b981;
+  --accent-red: #ef4444;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a855f7;
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-black);
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    /* ==================== 1. 極簡黑底入口首頁 ==================== */
-    #page-home {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, #141418 0%, #050507 65%, #000000 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-      padding: 20px;
-    }
-    #page-home.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .entry-btn {
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.3s ease, filter 0.3s ease;
-      max-width: 90vw;
-    }
-    .entry-btn:hover {
-      transform: scale(1.04);
-      filter: drop-shadow(0 0 28px var(--gold-glow));
-    }
-    .entry-img {
-      max-width: 560px;
-      width: 100%;
-      height: auto;
-      border-radius: 16px;
-      display: block;
-    }
-    .entry-fallback-svg {
-      width: 260px;
-      height: 260px;
-      display: none;
-    }
-    .entry-slogan {
-      margin-top: 20px;
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      background: linear-gradient(180deg, #ffe39b 0%, #f5b942 55%, #b87b12 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 18px rgba(245, 185, 66, 0.25);
-    }
-    .entry-hint {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      letter-spacing: 0.18em;
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 1; }
-    }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+  background-color: var(--bg-black);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-    /* ==================== 2. 主頁三區塊佈局 ==================== */
-    #page-app {
-      display: none;
-      min-height: 100vh;
-      grid-template-columns: 220px 1fr;
-      grid-template-rows: 64px 1fr;
-      grid-template-areas:
-        "nav topbar"
-        "nav main";
-      background-color: var(--bg-dark);
-    }
-    #page-app.active { display: grid; }
+/* ==================== 1. 極簡黑底入口首頁 ==================== */
+#page-home {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #141418 0%, #050507 65%, #000000 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+  padding: 20px;
+}
 
-    /* 左側 Navi bar */
-    .sidebar {
-      grid-area: nav;
-      background-color: #090c12;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 8px 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #f5b942, #c98a18);
-      color: #000;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-    }
-    .brand-text {
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.04em;
-      color: var(--gold);
-    }
-    .brand-sub { font-size: 0.7rem; color: var(--text-muted); }
+#page-home.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
-    .nav-item {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-      transition: all 0.2s;
-    }
-    .nav-item:hover {
-      background: var(--bg-card);
-      color: var(--text-main);
-    }
-    .nav-item.active {
-      background: rgba(245, 185, 66, 0.14);
-      border-color: rgba(245, 185, 66, 0.4);
-      color: var(--gold);
-    }
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    .db-status {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      padding: 6px 8px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-    }
-    .status-dot.online { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
-    .status-dot.error { background: var(--accent-red); }
+.entry-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  max-width: 90vw;
+}
 
-    /* 上方種類 Sheet 切換列 */
-    .topbar {
-      grid-area: topbar;
-      background-color: #0e131d;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      gap: 12px;
-      overflow-x: auto;
-    }
-    .sport-tabs {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .sport-tab {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .sport-tab:hover { color: var(--text-main); border-color: #475569; }
-    .sport-tab.active {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #000;
-      border-color: var(--gold);
-      font-weight: 800;
-    }
-    .topbar-time {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
+.entry-btn:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 28px var(--gold-glow));
+}
 
-    /* 右下主 Frame */
-    .main-frame {
-      grid-area: main;
-      padding: 24px;
-      overflow-y: auto;
-      max-width: 1280px;
-      width: 100%;
-    }
-    .page-header {
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .page-title { font-size: 1.4rem; font-weight: 800; }
-    .page-desc { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+.entry-img {
+  max-width: 560px;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  display: block;
+}
 
-    /* 手風琴縮排卡片 */
-    .match-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 16px;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-    .match-card.open { border-color: rgba(245, 185, 66, 0.5); }
-    .match-header {
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      background: var(--bg-card);
-      transition: background 0.2s;
-    }
-    .match-header:hover { background: var(--bg-card-hover); }
-    .match-info-left { display: flex; flex-direction: column; gap: 6px; }
-    .match-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .match-title { font-size: 1.12rem; font-weight: 800; }
-    .match-meta { font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-    .badge-open { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .badge-closed { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .badge-sport { background: rgba(245, 185, 66, 0.16); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); }
-    .chevron {
-      font-size: 0.9rem;
-      color: var(--gold);
-      transition: transform 0.25s;
-    }
-    .match-card.open .chevron { transform: rotate(180deg); }
+.entry-fallback-svg {
+  width: 260px;
+  height: 260px;
+  display: none;
+}
 
-    .match-body {
-      display: none;
-      padding: 20px;
-      border-top: 1px solid var(--border);
-    }
-    .match-card.open .match-body { display: block; }
+.entry-slogan {
+  margin-top: 20px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ffe39b 0%, #f5b942 55%, #b87b12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 18px rgba(245, 185, 66, 0.25);
+}
 
-    /* 選手能力對戰區 */
-    .players-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .player-card {
-      background: #0e131d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .player-name { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
-    .player-sub { font-size: 0.8rem; color: var(--text-muted); margin: 4px 0 12px; line-height: 1.4; }
-    .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-    .tag-purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
-    .tag-blue   { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
-    .tag-green  { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-    .tag-white  { background: rgba(226, 232, 240, 0.12); color: #e2e8f0; border-color: rgba(226, 232, 240, 0.35); }
-    .tag-red    { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+.entry-hint {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.18em;
+  animation: pulse 2s infinite;
+}
 
-    /* 盤口與下注單排版 */
-    .bet-layout {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 18px;
-      align-items: start;
-    }
-    .market-block {
-      background: #0e131d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .market-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
-    .odds-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .odd-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 12px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: all 0.18s;
-    }
-    .odd-btn:hover:not(:disabled) { border-color: var(--gold); background: #262f42; }
-    .odd-btn.selected {
-      background: rgba(245, 185, 66, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-    .odd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .odd-val { font-size: 1rem; font-weight: 800; color: var(--gold); }
+@keyframes pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
 
-    .slip-box {
-      background: #0e131d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .slip-title { font-size: 1rem; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
-    .slip-empty { font-size: 0.85rem; color: var(--text-muted); padding: 14px 0; text-align: center; }
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; }
-    .form-input {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-    }
-    .form-input:focus { outline: none; border-color: var(--gold); }
-    .payout-box {
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #000;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
-
-    .lock-banner {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    /* 紀錄儀表板 */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .kpi-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-    .kpi-label { font-size: 0.82rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.6rem; font-weight: 800; color: var(--gold); margin-top: 6px; }
-    .panel-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-      overflow-x: auto;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--text-muted); font-weight: 700; }
-
-    .bar-row { margin-bottom: 12px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; }
-    .bar-track { height: 10px; background: #0e131d; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #f97316); border-radius: 999px; }
-
-    /* 莊家表單 */
-    .admin-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 900px) {
-      #page-app.active {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto 1fr;
-        grid-template-areas:
-          "nav"
-          "topbar"
-          "main";
-      }
-      .sidebar { height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; }
-      .brand { border-bottom: none; margin-bottom: 0; padding: 0 10px 0 0; }
-      .nav-item { width: auto; margin-bottom: 0; padding: 8px 12px; }
-      .sidebar-footer { margin-top: 0; margin-left: auto; border-top: none; padding-top: 0; display: flex; align-items: center; gap: 8px; }
-      .players-grid, .bet-layout { grid-template-columns: 1fr; }
-    }
-    /* ==================== 1.5 登入介面 ==================== */
+/* ==================== 1.5 登入介面 ==================== */
 #page-login {
   position: fixed;
   inset: 0;
@@ -505,11 +116,13 @@
   padding: 20px;
   transition: opacity 0.35s ease, visibility 0.35s ease;
 }
+
 #page-login.hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
+
 .login-card {
   width: 100%;
   max-width: 390px;
@@ -519,12 +132,14 @@
   padding: 28px 24px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
 }
+
 .login-title {
   font-size: 1.4rem;
   font-weight: 800;
   color: var(--gold);
   text-align: center;
 }
+
 .login-subtitle {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -532,12 +147,14 @@
   letter-spacing: 0.14em;
   margin: 4px 0 20px;
 }
+
 .login-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 18px;
 }
+
 .login-tab {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -549,11 +166,13 @@
   cursor: pointer;
   transition: all 0.2s;
 }
+
 .login-tab.active {
   background: rgba(245, 185, 66, 0.16);
   border-color: var(--gold);
   color: var(--gold);
 }
+
 .role-badge {
   font-size: 0.78rem;
   color: var(--gold);
@@ -565,7 +184,677 @@
   text-align: center;
   font-weight: 700;
 }
-/* ===== 獨贏盤熱門度與燃燒特效 ===== */
+
+/* ==================== 2. 主頁三區塊佈局 ==================== */
+#page-app {
+  display: none;
+  min-height: 100vh;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 64px 1fr;
+  grid-template-areas:
+    "nav topbar"
+    "nav main";
+  background-color: var(--bg-dark);
+}
+
+#page-app.active {
+  display: grid;
+}
+
+/* 左側 Navi bar */
+.sidebar {
+  grid-area: nav;
+  background-color: #090c12;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f5b942, #c98a18);
+  color: #000;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.brand-text {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+
+.brand-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.nav-item {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.nav-item:hover {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.nav-item.active {
+  background: rgba(245, 185, 66, 0.14);
+  border-color: rgba(245, 185, 66, 0.4);
+  color: var(--gold);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.db-status {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.status-dot.online {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+}
+
+.status-dot.error {
+  background: var(--accent-red);
+}
+
+.status-text,
+#db-text,
+#role-badge,
+#btn-home {
+  white-space: nowrap;
+}
+
+/* ==================== 3. 上方種類切換列 ==================== */
+.topbar {
+  grid-area: topbar;
+  background-color: #0e131d;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sport-tabs,
+.sports-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-bottom: 2px;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sport-tabs::-webkit-scrollbar,
+.sports-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.sport-tabs:active,
+.sports-bar:active {
+  cursor: grabbing;
+}
+
+.sport-tab {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.sport-tab:hover {
+  color: var(--text-main);
+  border-color: #475569;
+}
+
+.sport-tab.active {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #000;
+  border-color: var(--gold);
+  font-weight: 800;
+}
+
+.topbar-time {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ==================== 4. 右下主 Frame 與手風琴卡片 ==================== */
+.main-frame {
+  grid-area: main;
+  padding: 24px;
+  overflow-y: auto;
+  max-width: 1280px;
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.page-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.match-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.match-card.open {
+  border-color: rgba(245, 185, 66, 0.5);
+}
+
+.match-header {
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  background: var(--bg-card);
+  transition: background 0.2s;
+}
+
+.match-header:hover {
+  background: var(--bg-card-hover);
+}
+
+.match-info-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.match-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.match-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.match-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.match-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.badge-open {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-closed {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-ended {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.badge-sport {
+  background: rgba(245, 185, 66, 0.16);
+  color: var(--gold);
+  border: 1px solid rgba(245, 185, 66, 0.35);
+}
+
+/* 最終比數區塊（手風琴右側） */
+.final-score-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(245, 197, 66, 0.45);
+  min-width: 78px;
+}
+
+.final-score-pill.pending {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.final-score-pill .fs-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.final-score-pill .fs-val {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1.3;
+}
+
+.final-score-pill.pending .fs-val {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.chevron {
+  font-size: 0.9rem;
+  color: var(--gold);
+  transition: transform 0.25s;
+}
+
+.match-card.open .chevron {
+  transform: rotate(180deg);
+}
+
+.match-body {
+  display: none;
+  padding: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.match-card.open .match-body {
+  display: block;
+}
+
+/* ==================== 5. 選手能力與盤口區 ==================== */
+.players-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.player-card {
+  background: #0e131d;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.player-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.player-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 4px 0 12px;
+  line-height: 1.4;
+}
+
+.tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.tag-purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+.tag-blue   { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+.tag-green  { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+.tag-white  { background: rgba(226, 232, 240, 0.12); color: #e2e8f0; border-color: rgba(226, 232, 240, 0.35); }
+.tag-red    { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+.bet-layout {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+.market-block {
+  background: #0e131d;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.market-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #e2e8f0;
+}
+
+.odds-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.odd-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 12px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.18s;
+}
+
+.odd-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: #262f42;
+}
+
+.odd-btn.selected {
+  background: rgba(245, 185, 66, 0.18);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.odd-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.odd-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+/* ==================== 6. 下注單、額度與快速加碼 ==================== */
+.slip-box {
+  background: #0e131d;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.slip-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.slip-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding: 14px 0;
+  text-align: center;
+}
+
+.quota-hint {
+  font-size: 0.78rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #a7f3d0;
+  margin-bottom: 10px;
+}
+
+.quota-hint.full {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* 隱藏下注金額輸入框的上下箭頭 */
+input[type="number"].no-spinner::-webkit-outer-spin-button,
+input[type="number"].no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"].no-spinner {
+  -moz-appearance: textfield;
+}
+
+/* 快速加碼按鈕（含清除） */
+.quick-amt-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quick-amt-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quick-amt-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.quick-amt-btn.clear {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.quick-amt-btn.clear:hover {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.payout-box {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #000;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.btn-secondary:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.lock-banner {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+/* ==================== 7. 獨贏盤熱門度與燃燒特效 ==================== */
 .ml-heat-box {
   margin-top: 12px;
   padding: 10px 12px;
@@ -636,100 +925,138 @@
   0% { transform: scale(1) rotate(-4deg); }
   100% { transform: scale(1.22) rotate(5deg); }
 }
-/* ===== 隱藏下注金額輸入框的上下箭頭 ===== */
-input[type="number"].no-spinner::-webkit-outer-spin-button,
-input[type="number"].no-spinner::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type="number"].no-spinner {
-  -moz-appearance: textfield;
-}
 
-/* ===== 快速加碼按鈕 ===== */
-.quick-amt-row {
+/* ==================== 8. 紀錄儀表板與莊家表單 ==================== */
+.kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
 }
 
-.quick-amt-btn {
-  background: rgba(255, 255, 255, 0.05);
+.kpi-card {
+  background: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-main, #f1f5f9);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 0;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  border-radius: 12px;
+  padding: 18px;
 }
 
-.quick-amt-btn:hover {
-  border-color: var(--gold);
+.kpi-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.kpi-val {
+  font-size: 1.6rem;
+  font-weight: 800;
   color: var(--gold);
-  background: rgba(251, 191, 36, 0.1);
-}
-/* ===== 快速加碼按鈕（含清除） ===== */
-.quick-amt-row {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
-.quick-amt-btn {
-  background: rgba(255, 255, 255, 0.05);
+.panel-box {
+  background: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-main, #f1f5f9);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 0;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+  overflow-x: auto;
 }
 
-.quick-amt-btn:hover {
-  border-color: var(--gold);
-  color: var(--gold);
-  background: rgba(251, 191, 36, 0.1);
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
 }
 
-.quick-amt-btn.clear {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.35);
-}
-
-.quick-amt-btn.clear:hover {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: #f87171;
-  color: #fca5a5;
-}
-/* ===== 手機版 RWD 修正（防止頂部標籤與連線狀態跑版） ===== */
-.status-text,
-#db-text,
-#role-badge,
-#btn-home,
-.nav-item,
-.sport-tab {
+th, td {
+  padding: 11px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
-.status-dot {
-  flex-shrink: 0;
+th {
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
-/* 隱藏運動分類的預設灰色捲軸（仍可左右滑動） */
-.sport-tabs,
-.sports-bar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.bar-row {
+  margin-bottom: 12px;
 }
-.sport-tabs::-webkit-scrollbar,
-.sports-bar::-webkit-scrollbar {
-  display: none;
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+}
+
+.bar-track {
+  height: 10px;
+  background: #0e131d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #f97316);
+  border-radius: 999px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* ==================== 9. RWD 響應式排版 ==================== */
+@media (max-width: 900px) {
+  #page-app.active {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "nav"
+      "topbar"
+      "main";
+  }
+
+  .sidebar {
+    height: auto;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px;
+  }
+
+  .brand {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding: 0 10px 0 0;
+  }
+
+  .nav-item {
+    width: auto;
+    margin-bottom: 0;
+    padding: 8px 12px;
+  }
+
+  .sidebar-footer {
+    margin-top: 0;
+    margin-left: auto;
+    border-top: none;
+    padding-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .players-grid,
+  .bet-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
@@ -753,7 +1080,6 @@ input[type="number"].no-spinner {
     height: 8px;
   }
 
-  /* 讓右側功能群組整齊排列、不擠壓文字 */
   .topbar-right,
   .header-right,
   .user-area {
@@ -764,4 +1090,16 @@ input[type="number"].no-spinner {
     width: 100%;
     justify-content: space-between;
   }
+}
+/* 營收報表模式：隱藏上方運動分類列（保留右側時間） */
+.sport-tabs.tabs-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 營收報表模式：若想改用反灰停用，就把上面 JS 換成 tabs-disabled */
+.sport-tabs.tabs-disabled {
+  opacity: 0.3;
+  filter: grayscale(1);
+  pointer-events: none;
 }
